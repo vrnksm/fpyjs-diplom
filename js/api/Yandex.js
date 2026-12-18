@@ -1,43 +1,59 @@
-/**
- * Класс Yandex
- * Используется для управления облаком.
- * Имеет свойство HOST
- * */
 class Yandex {
   static HOST = 'https://cloud-api.yandex.net/v1/disk';
 
-  /**
-   * Метод формирования и сохранения токена для Yandex API
-   */
-  static getToken(){
-
+  static getToken() {
+    let token = localStorage.getItem('yandexToken');
+    if (!token) {
+      token = prompt('Введите OAuth-токен Яндекс.Диска');
+      if (token) localStorage.setItem('yandexToken', token);
+    }
+    return token;
   }
 
-  /**
-   * Метод загрузки файла в облако
-   */
-  static uploadFile(path, url, callback){
-
+  static headers() {
+    return { Authorization: `OAuth ${Yandex.getToken()}` };
   }
 
-  /**
-   * Метод удаления файла из облака
-   */
-  static removeFile(path, callback){
-
+  /** Загрузка файла на диск по ссылке */
+  static uploadFile(path, url, callback) {
+    createRequest({
+      method: 'POST',
+      url: `${Yandex.HOST}/resources/upload`,
+      headers: Yandex.headers(),
+      data: { path, url },
+      callback,
+    });
   }
 
-  /**
-   * Метод получения всех загруженных файлов в облаке
-   */
-  static getUploadedFiles(callback){
-
+  /** Удаление файла с диска */
+  static removeFile(path, callback) {
+    createRequest({
+      method: 'DELETE',
+      url: `${Yandex.HOST}/resources`,
+      headers: Yandex.headers(),
+      data: { path },
+      callback,
+    });
   }
 
-  /**
-   * Метод скачивания файлов
-   */
-  static downloadFileByUrl(url){
+  /** Список загруженных изображений (в ответе массив items) */
+  static getUploadedFiles(callback) {
+    createRequest({
+      method: 'GET',
+      url: `${Yandex.HOST}/resources/files`,
+      headers: Yandex.headers(),
+      data: { media_type: 'image', limit: 100 },
+      callback,
+    });
+  }
 
+  /** Скачивание файла на устройство */
+  static downloadFileByUrl(url) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = '';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   }
 }

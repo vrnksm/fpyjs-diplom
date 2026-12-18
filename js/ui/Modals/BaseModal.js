@@ -1,23 +1,14 @@
-/**
- * Класс BaseModal
- * Используется как базовый класс всплывающего окна
- */
 class BaseModal {
-  constructor( element ) {
-
+  constructor(element) {
+    this.element = element;        // семантик-элемент (jQuery)
+    this.domElement = element[0];  // обычный DOM-элемент
   }
 
-  /**
-   * Открывает всплывающее окно
-   */
   open() {
-
+    this.element.modal('show');
   }
 
-  /**
-   * Закрывает всплывающее окно
-   */
   close() {
-
+    this.element.modal('hide');
   }
 }
